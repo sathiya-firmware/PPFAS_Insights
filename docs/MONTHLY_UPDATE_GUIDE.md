@@ -1,0 +1,146 @@
+# Monthly Update Guide
+
+This guide explains how to add a new month's portfolio data to the Portfolio Comparison App. All data is configured within `src/components/PortfolioComparison.tsx`.
+
+Follow these steps sequentially when a new month ends (e.g., adding **April 2026**):
+
+---
+
+## Step 1: Obtain & Extract Holdings Data
+Get the PPFAS monthly portfolio report (`.xls` or `.xlsx` file from PPFAS website) and extract data using the Python parsing script in `0_PPFAS_Holdings/`. You need **ISIN** and **Quantity** for each stock across all segments.
+
+**Segments to extract:**
+| Segment | Row Range (typical) | ISIN Format |
+|---------|---------------------|-------------|
+| Domestic Listed | Rows 6-38 (HDFC Bank → last domestic stock) | `INExxxxxxxxxx` |
+| Arbitrage | After "Arbitrage" header (skip for now) | — |
+| REITs | After "(b) Reits" header | `INExxxxxxxxxx` |
+| Foreign Equity | After "Foreign Investments" header | `USxxxxxxxxxx` |
+
+**Parsing example (Python):**
+```python
+import openpyxl
+wb = openpyxl.load_workbook('PPFCF_...April_30_2026.xlsx', data_only=True)
+ws = wb.active
+for i, row in enumerate(ws.iter_rows(min_row=7, max_row=50, values_only=True)):
+    name, isin, industry, qty = row[1], row[2], row[3], row[4]
+    if isin and qty:
+        print(f'"{isin}": {qty},  // {name}')
+```
+
+---
+
+## Step 2: Add Domestic Month Quantities
+Locate the `monthlyQuantities` object and add a new property block:
+```javascript
+mar_2026: {
+  "INE040A01034": 140247203,
+  // ... all domestic ISINs
+},
+apr_2026: {
+  "INE040A01034": 145000000,
+  // ... all domestic ISINs
+}
+```
+
+---
+
+## Step 3: Add Foreign Equity Month Quantities
+Locate `foreignMonthlyQuantities` and add the new month:
+```javascript
+apr_2026: {
+  "US02079K3059": 1889757,  // Alphabet
+  "US30303M1027": 591056,   // Meta
+  "US0231351067": 1382258,  // Amazon
+  "US5949181045": 733019    // Microsoft
+}
+```
+
+---
+
+## Step 4: Add REIT Month Quantities
+Locate `reitMonthlyQuantities` and add the new month:
+```javascript
+apr_2026: {
+  "INE041025011": 82000000,  // Embassy
+  "INE0FDU25010": 45000000,  // Brookfield
+  "INE0CCU25019": 870684     // Mindspace
+}
+```
+
+---
+
+## Step 5: Check for New Stocks
+If there are ISINs in the new month that don't exist in previous months:
+
+1. **`stockMaster`** (domestic) / **`foreignStockMaster`** / **`reitStockMaster`**: Add stock name + ISIN
+2. **`stockTickerMap`** (in component): Add ISIN -> Yahoo Finance ticker mapping
+3. **`server.js` stockTickerMap**: Add same ISIN -> ticker mapping for API
+
+Note: Do not add hardcoded default market prices. The app now shows live API price when available, otherwise it shows a ticker link fallback.
+
+---
+
+## Step 6: Add Comparison Period
+Locate `comparisons` array and add the new entry:
+```javascript
+{ value: 'mar-apr-2026', label: 'Mar → Apr', prev: 'mar_2026', curr: 'apr_2026', year: 2026 }
+```
+
+---
+
+## Step 7: Add Month End Date
+Locate `monthEndDates` and add:
+```javascript
+apr_2026: '30, 2026'
+```
+
+---
+
+## Step 8: Update Copy Button Month Map
+Locate `monthMap` inside `copyToClipboard` function AND inside the segment card's `copySegmentPrompt`:
+```javascript
+apr_2026: 'April'
+```
+
+---
+
+## Step 9: Update Chart Data Array
+Locate `prepareChartData` and add to both arrays:
+```javascript
+const months = [..., 'mar_2026', 'apr_2026'];
+const monthLabels = [..., 'Mar26', 'Apr26'];
+```
+
+---
+
+## Step 10: Update Default Comparison
+Optionally update the default selected comparison to the new month:
+```javascript
+const [selectedComparison, setSelectedComparison] = useState('mar-apr-2026');
+```
+
+---
+
+## Step 11: Verify
+Start the app with `npm run dev:all` and verify:
+- [ ] New comparison tab appears under correct year
+- [ ] Domestic table shows correct quantities and diffs
+- [ ] Foreign Equity card shows data when expanded
+- [ ] REITs card shows data when expanded
+- [ ] Copy (📋) buttons produce correct prompts with new month name
+- [ ] Charts include the new month
+- [ ] Price editing works for all segments
+- [ ] No console errors
+
+---
+
+## Quick Reference: File Locations
+
+| What | Where |
+|------|-------|
+| All UI + data | `src/components/PortfolioComparison.tsx` |
+| Backend API | `server.js` |
+| Price data (persisted) | `data/portfolio-prices.json` |
+| Market prices (persisted) | `data/market-prices.json` |
+| Source Excel files | `0_PPFAS_Holdings/` |
