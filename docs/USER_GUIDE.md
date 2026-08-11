@@ -3,7 +3,7 @@
 ## Overview
 The Portfolio Comparison App is a comprehensive tool for analyzing month-to-month changes in your PPFAS Flexi Cap Fund portfolio holdings. It tracks domestic equities, foreign equities (US stocks), and REITs across multiple months, providing visual insights into quantity changes, price movements, real-time market prices, and portfolio composition with advanced target allocation features.
 
-**Coverage**: January 2025 through March 2026  
+**Coverage**: January 2025 through July 2026  
 **Segments**: Domestic Equity (NSE), Foreign Equity (NASDAQ/NYSE), REITs (NSE)
 
 ---
@@ -303,8 +303,14 @@ Embassy Office Parks REIT, Brookfield India Real Estate Trust, Mindspace Busines
 
 ## Version Information
 
-**Current Version**: 0.7.0  
-**Release Date**: April 10, 2026
+**Current Version**: 0.8.0  
+**Release Date**: August 11, 2026
+
+### What's New in v0.8.0
+
+**📊 July 2026 Data Integration:**
+- ✅ Added monthly comparisons from April 2026 up to July 2026 across all segments.
+- ✅ Automated update scripts for integrating the latest monthly Excel reports easily.
 
 ### What's New in v0.7.0
 
@@ -369,5 +375,5 @@ Embassy Office Parks REIT, Brookfield India Real Estate Trust, Mindspace Busines
 
 ---
 
-*This user guide covers all features available in Portfolio Comparison App v0.6.0*
-*Last Updated: March 17, 2026*
+*This user guide covers all features available in Portfolio Comparison App v0.8.0*
+*Last Updated: August 11, 2026*

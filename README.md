@@ -3,17 +3,17 @@
 A React + TypeScript application for analyzing month-to-month changes in PPFAS portfolio holdings across Domestic Equity, Foreign Equity, and REIT segments.
 
 ## Version
-Current Version: **0.7.0** (Updated: Apr 10, 2026)
+Current Version: **0.8.0** (Updated: Aug 11, 2026)
 
-## What's New in v0.7.0
+## What's New in v0.8.0
 
-1. Added Feb 2026 -> Mar 2026 comparison support.
-2. Added collapsible Foreign Equity and REIT segment tables.
-3. Enabled price editing across all segments.
-4. Added exchange-specific copy prompts (NSE, NASDAQ/NYSE).
-5. Added currency-aware formatting (`₹ Cr` and `$M`).
-6. Added Yahoo Finance ticker-link fallback when live price is unavailable.
-7. Added Indraprastha Gas (IGL) and Mahanagar Gas (MGL).
+1. Added Jun 2026 -> Jul 2026 comparison support (along with Apr, May, Jun).
+2. Added automated update scripts for faster monthly data integration (`update_june.cjs`, `update_july.cjs`).
+3. Added collapsible Foreign Equity and REIT segment tables.
+4. Enabled price editing across all segments.
+5. Added exchange-specific copy prompts (NSE, NASDAQ/NYSE).
+6. Added currency-aware formatting (`₹ Cr` and `$M`).
+7. Added Yahoo Finance ticker-link fallback when live price is unavailable.
 
 ## Quick Start
 
@@ -83,6 +83,7 @@ Notes:
 
 ## Release History
 
+- **v0.8.0** - Added April to July 2026 data, automated monthly update scripts
 - **v0.7.0** - Multi-segment support, Mar-2026 data, live-price fallback cleanup
 - **v0.6.0** - Data persistence refactor and Feb-2026 integration
 - **v0.5.0** - Real-time NSE pricing and target allocation planning

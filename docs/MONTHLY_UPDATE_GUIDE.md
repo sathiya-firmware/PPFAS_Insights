@@ -2,7 +2,18 @@
 
 This guide explains how to add a new month's portfolio data to the Portfolio Comparison App. All data is configured within `src/components/PortfolioComparison.tsx`.
 
-Follow these steps sequentially when a new month ends (e.g., adding **April 2026**):
+There are two ways to update the app. You can use the automated Node script (recommended) or update manually.
+
+## Method 1: Automated Script (Recommended)
+1. Download the latest `.xlsx` or `.xls` file from PPFAS and place it in the `0_PPFAS_Holdings/` folder.
+2. Extract the new month's quantities using Python (e.g. `python -c "import pandas as pd..."`) or `parse_xls.py` for the new Excel.
+3. Create a new JS script (e.g., `update_august.cjs`) based on the existing `update_july.cjs`.
+4. Replace the quantities in the JS script and update regex string dates to match the new month.
+5. Run `node update_august.cjs` to automatically inject the new data into `PortfolioComparison.tsx`.
+
+## Method 2: Manual Update
+
+Follow these steps sequentially when a new month ends (e.g., adding **August 2026**):
 
 ---
 
