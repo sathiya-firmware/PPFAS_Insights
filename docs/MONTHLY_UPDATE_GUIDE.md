@@ -117,20 +117,53 @@ const monthLabels = [..., 'Mar26', 'Apr26'];
 ## Step 10: Update Default Comparison
 Optionally update the default selected comparison to the new month:
 ```javascript
-const [selectedComparison, setSelectedComparison] = useState('mar-apr-2026');
+const [selectedComparison, setSelectedComparison] = useState('may-jun-2026');
 ```
 
 ---
 
-## Step 11: Verify
+## Step 11: Fetch Intraday Low/High Prices (Agent-Automated)
+> **This step is performed automatically by the coding agent** as part of the monthly update process.
+
+After completing Steps 1–10 and verifying the app loads the new month's data:
+
+### Agent instructions:
+1. **Identify changed stocks**: From the new month's domestic data, find all stocks where `qtyDiff ≠ 0`:
+   - **BUY stocks** (qty increased) → search for **lowest intraday price** during the month
+   - **SELL stocks** (qty decreased) → search for **highest intraday price** during the month
+   - Skip stocks with zero quantity change.
+
+2. **Web-search each stock**: Search for `"<Stock Name> NSE lowest/highest intraday share price <Month> <Year>"` and extract the price from the search results.
+
+3. **Write prices to `data/portfolio-prices.json`**: Add/update the comparison key (e.g., `"may-jun-2026"`) with each stock's ISIN and its `low` or `high` value:
+   ```json
+   "may-jun-2026": {
+     "INE154A01025": { "low": 277.15 },
+     "INE585B01010": { "high": 14201 }
+   }
+   ```
+
+4. **Verify**: Refresh the app and confirm the "Change Rs" and "% of Total" columns populate correctly.
+
+### Manual fallback (optional):
+If the agent cannot fetch prices, the user can:
+1. Click the 📋 copy icon next to "🏢 Name of Instrument" in the table header.
+2. Paste the copied prompt into an AI agent (Gemini, ChatGPT, etc.) to get all prices.
+3. Enter them manually via the app's Edit Mode.
+
+---
+
+## Step 12: Verify
 Start the app with `npm run dev:all` and verify:
 - [ ] New comparison tab appears under correct year
 - [ ] Domestic table shows correct quantities and diffs
 - [ ] Foreign Equity card shows data when expanded
 - [ ] REITs card shows data when expanded
 - [ ] Copy (📋) buttons produce correct prompts with new month name
+- [ ] Consolidated copy icon copies all buy/sell stocks in one prompt
 - [ ] Charts include the new month
 - [ ] Price editing works for all segments
+- [ ] Change Rs column shows values for stocks with prices
 - [ ] No console errors
 
 ---

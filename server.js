@@ -49,7 +49,8 @@ const stockTickerMap = {
   "INE536H01010": "CIEAUT.NS",
   "INE925R01014": "CMSINFO.NS",
   "INE203G01027": "IGL.NS",
-  "INE002S01010": "MGL.NS"
+  "INE002S01010": "MGL.NS",
+  "INE347G01014": "PETRONET.NS"
 };
 
 // Cache for prices (to avoid excessive API calls)

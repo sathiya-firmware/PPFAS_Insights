@@ -4,12 +4,13 @@ import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, L
 import '../utils/storage';
 
 const PortfolioComparison = () => {
-  const [selectedComparison, setSelectedComparison] = useState('feb-mar-2026');
+  const [selectedComparison, setSelectedComparison] = useState('jun-jul-2026');
   const [selectedYear, setSelectedYear] = useState(2026);
   const [sortColumn, setSortColumn] = useState('changeRs');
   const [sortDirection, setSortDirection] = useState('desc');
   const [isEditMode, setIsEditMode] = useState(false);
   const [copiedStock, setCopiedStock] = useState(null);
+  const [copiedAllPrompt, setCopiedAllPrompt] = useState(false);
   const [showAllColumns, setShowAllColumns] = useState(true);
   const [selectedStock, setSelectedStock] = useState(null);
   const [chartType, setChartType] = useState('line');
@@ -131,7 +132,7 @@ const PortfolioComparison = () => {
     "INE522F01014": 645.00,   // Coal India
     "INE090A01021": 1150.25,  // ICICI Bank
     "INE154A01025": 420.50,   // ITC
-    "INE237A01028": 1780.00,  // Kotak Mahindra Bank
+    "INE237A01036": 1780.00,  // Kotak Mahindra Bank
     "INE585B01010": 12450.00, // Maruti Suzuki
     "INE101A01026": 2850.00,  // Mahindra & Mahindra
     "INE238A01034": 1425.50,  // Axis Bank
@@ -177,7 +178,7 @@ const PortfolioComparison = () => {
     "INE522F01014": "COALINDIA.NS",
     "INE090A01021": "ICICIBANK.NS",
     "INE154A01025": "ITC.NS",
-    "INE237A01028": "KOTAKBANK.NS",
+    "INE237A01036": "KOTAKBANK.NS",
     "INE585B01010": "MARUTI.NS",
     "INE101A01026": "M&M.NS",
     "INE238A01034": "AXISBANK.NS",
@@ -207,7 +208,8 @@ const PortfolioComparison = () => {
     "INE536H01010": "CIEAUT.NS",
     "INE925R01014": "CMSINFO.NS",
     "INE203G01027": "IGL.NS",
-    "INE002S01010": "MGL.NS"
+    "INE002S01010": "MGL.NS",
+    "INE347G01014": "PETRONET.NS"
   };
 
   const getYahooFinanceUrl = (isin) => {
@@ -223,7 +225,7 @@ const PortfolioComparison = () => {
     { name: "Coal India Limited", isin: "INE522F01014" },
     { name: "ICICI Bank Limited", isin: "INE090A01021" },
     { name: "ITC Limited", isin: "INE154A01025" },
-    { name: "Kotak Mahindra Bank Limited", isin: "INE237A01028" },
+    { name: "Kotak Mahindra Bank Limited", isin: "INE237A01036", previousIsin: "INE237A01028" },
     { name: "Maruti Suzuki India Limited", isin: "INE585B01010" },
     { name: "Mahindra & Mahindra Limited", isin: "INE101A01026" },
     { name: "Axis Bank Limited", isin: "INE238A01034" },
@@ -253,8 +255,30 @@ const PortfolioComparison = () => {
     { name: "CIE Automotive India Limited", isin: "INE536H01010" },
     { name: "CMS Info System Limited", isin: "INE925R01014" },
     { name: "Indraprastha Gas Limited", isin: "INE203G01027" },
-    { name: "Mahanagar Gas Limited", isin: "INE002S01010" }
+    { name: "Mahanagar Gas Limited", isin: "INE002S01010" },
+    { name: "Petronet LNG Limited", isin: "INE347G01014" }
   ];
+  // ─── STOCK NOTES ───────────────────────────────────────────────────────────
+  // Add notes to any stock for any comparison period. Each entry is an array so
+  // multiple independent notes can exist for the same ISIN across different months.
+  //
+  // Schema: { note: string; appliesTo: string[] }
+  //   note       – free-text message shown on hover
+  //   appliesTo  – list of comparison values (e.g. 'dec-jan', 'feb-mar-2026')
+  //                where the badge should appear. Use ['*'] to show on all periods.
+  //
+  // Example – add a note for any stock:
+  //   'INE040A01034': [{ note: 'Bonus issue 1:1 effective Mar 1.', appliesTo: ['feb-mar-2026'] }]
+  // ─────────────────────────────────────────────────────────────────────────────
+  const stockNotes: Record<string, Array<{ note: string; appliesTo: string[]; oldIsin?: string }>> = {
+    'INE237A01036': [
+      {
+        note: 'ISIN change: INE237A01028 → INE237A01036 (stock split). Effective January 14, 2026, Kotak Mahindra Bank completed a sub-division of its equity shares — each Rs 5 face-value share split into 5 shares of Rs 1 face value.',
+        appliesTo: ['dec-jan'],
+        oldIsin: 'INE237A01028'
+      }
+    ]
+  };
 
   // Monthly quantities - ONLY UPDATE THIS OBJECT TO ADD NEW MONTHS
   // To add a new month: just add a new property like "dec: { ... }"
@@ -656,7 +680,7 @@ const PortfolioComparison = () => {
       "INE522F01014": 159832308,
       "INE090A01021": 49325234,
       "INE154A01025": 209900994,
-      "INE237A01028": 123107960,
+      "INE237A01036": 123107960,
       "INE101A01026": 13974725,
       "INE238A01034": 33244875,
       "INE397D01024": 21167034,
@@ -689,7 +713,7 @@ const PortfolioComparison = () => {
       "INE522F01014": 161423761,  
       "INE090A01021": 49325234,   
       "INE154A01025": 215593958,  
-      "INE237A01028": 123107960,
+      "INE237A01036": 123107960,
       "INE118A01012": 6026828,    
       "INE101A01026": 13974725,   
       "INE238A01034": 33244875,   
@@ -724,7 +748,7 @@ const PortfolioComparison = () => {
       "INE522F01014": 174817417,
       "INE090A01021": 53846183,
       "INE154A01025": 224093958,
-      "INE237A01028": 146607960,
+      "INE237A01036": 146607960,
       "INE118A01012": 6026828,
       "INE101A01026": 14645626,
       "INE238A01034": 33244875,
@@ -752,6 +776,144 @@ const PortfolioComparison = () => {
       "INE317F01035": 151687,
       "INE203G01027": 481152,
       "INE002S01010": 53045
+    },
+    apr_2026: {
+      "INE040A01034": 145007203,
+      "INE752E01010": 309434264,
+      "INE522F01014": 174142417,
+      "INE154A01025": 243200889,
+      "INE090A01021": 54846183,
+      "INE118A01012": 6054746,
+      "INE237A01036": 148339325,
+      "INE101A01026": 16026000,
+      "INE860A01027": 40299975,
+      "INE009A01021": 36169670,
+      "INE238A01034": 33244875,
+      "INE585B01010": 3039945,
+      "INE397D01024": 21167034,
+      "INE467B01029": 15874545,
+      "INE089A01031": 14298956,
+      "INE059A01026": 14344551,
+      "INE010B01027": 19200553,
+      "INE768C01028": 22157154,
+      "INE022Q01020": 80755676,
+      "INE126A01031": 8256209,
+      "INE203G01027": 37868936,
+      "INE410P01011": 1995914,
+      "INE017A01032": 2205298,
+      "INE736A01011": 2264603,
+      "INE925R01014": 6957544,
+      "INE725G01011": 287393,
+      "INE288A01013": 80662,
+      "INE002S01010": 375782,
+      "INE121J01017": 865823,
+      "INE536H01010": 464063,
+      "INE277A01016": 47293,
+      "INE317F01035": 151687
+    },
+    may_2026: {
+      "INE040A01034": 149727224,
+      "INE752E01010": 312022782,
+      "INE154A01025": 287864469,
+      "INE522F01014": 174816417,
+      "INE090A01021": 57517280,
+      "INE118A01012": 6115824,
+      "INE237A01036": 151839325,
+      "INE860A01027": 42972063,
+      "INE101A01026": 16039400,
+      "INE009A01021": 37339573,
+      "INE238A01034": 33244875,
+      "INE585B01010": 3039945,
+      "INE397D01024": 21167034,
+      "INE467B01029": 15874545,
+      "INE010B01027": 19259906,
+      "INE059A01026": 14020176,
+      "INE089A01031": 14298956,
+      "INE203G01027": 87857170,
+      "INE768C01028": 22157154,
+      "INE022Q01020": 82840866,
+      "INE126A01031": 8256209,
+      "INE410P01011": 1995914,
+      "INE017A01032": 2205298,
+      "INE736A01011": 2264603,
+      "INE925R01014": 7626107,
+      "INE725G01011": 287393,
+      "INE288A01013": 84295,
+      "INE002S01010": 898709,
+      "INE121J01017": 865823,
+      "INE536H01010": 464063,
+      "INE277A01016": 47293,
+      "INE317F01035": 151687
+    },
+    jun_2026: {
+      "INE040A01034": 149727224,
+      "INE752E01010": 312022782,
+      "INE154A01025": 303340607,
+      "INE090A01021": 57517280,
+      "INE522F01014": 174816417,
+      "INE118A01012": 6260817,
+      "INE237A01036": 154614519,
+      "INE101A01026": 16614400,
+      "INE860A01027": 46087035,
+      "INE238A01034": 33672018,
+      "INE009A01021": 42739573,
+      "INE397D01024": 22772058,
+      "INE585B01010": 2888495,
+      "INE467B01029": 17700807,
+      "INE010B01027": 19262784,
+      "INE059A01026": 14351629,
+      "INE089A01031": 13454581,
+      "INE203G01027": 94857950,
+      "INE768C01028": 22157154,
+      "INE022Q01020": 84096110,
+      "INE126A01031": 10126712,
+      "INE410P01011": 1995914,
+      "INE017A01032": 2205298,
+      "INE736A01011": 2264603,
+      "INE347G01014": 10008155,
+      "INE925R01014": 9696747,
+      "INE002S01010": 1619949,
+      "INE725G01011": 287393,
+      "INE288A01013": 100228,
+      "INE121J01017": 865823,
+      "INE536H01010": 464063,
+      "INE277A01016": 47293,
+      "INE317F01035": 151687
+    },
+    jul_2026: {
+      "INE040A01034": 149727224,
+      "INE752E01010": 312022782,
+      "INE154A01025": 303340607,
+      "INE090A01021": 57517280,
+      "INE522F01014": 175844157,
+      "INE118A01012": 6352676,
+      "INE860A01027": 46663705,
+      "INE237A01036": 154614519,
+      "INE101A01026": 16614400,
+      "INE009A01021": 42739573,
+      "INE397D01024": 22772058,
+      "INE467B01029": 17700807,
+      "INE585B01010": 2913495,
+      "INE238A01034": 33672018,
+      "INE010B01027": 19262784,
+      "INE059A01026": 14351629,
+      "INE089A01031": 14299581,
+      "INE203G01027": 105466149,
+      "INE768C01028": 22157154,
+      "INE022Q01020": 84096110,
+      "INE126A01031": 10537979,
+      "INE347G01014": 15165733,
+      "INE410P01011": 1995914,
+      "INE736A01011": 2264603,
+      "INE017A01032": 2205298,
+      "INE925R01014": 9696747,
+      "INE002S01010": 1943675,
+      "INE725G01011": 287393,
+      "INE288A01013": 106273,
+      "INE121J01017": 865823,
+      "INE536H01010": 803146,
+      "INE277A01016": 47293,
+      "INE317F01035": 151687
     }
   };
 
@@ -783,7 +945,11 @@ const PortfolioComparison = () => {
     { value: 'nov-dec', label: 'Nov → Dec', prev: 'nov', curr: 'dec', year: 2025 },
     { value: 'dec-jan', label: 'Dec 2025 → Jan 2026', prev: 'dec_2025', curr: 'jan_2026', year: 2026 },
     { value: 'jan-feb-2026', label: 'Jan → Feb', prev: 'jan_2026', curr: 'feb_2026', year: 2026 },
-    { value: 'feb-mar-2026', label: 'Feb → Mar', prev: 'feb_2026', curr: 'mar_2026', year: 2026 }
+    { value: 'feb-mar-2026', label: 'Feb → Mar', prev: 'feb_2026', curr: 'mar_2026', year: 2026 },
+    { value: 'mar-apr-2026', label: 'Mar → Apr', prev: 'mar_2026', curr: 'apr_2026', year: 2026 },
+    { value: 'apr-may-2026', label: 'Apr → May', prev: 'apr_2026', curr: 'may_2026', year: 2026 },
+    { value: 'may-jun-2026', label: 'May → Jun', prev: 'may_2026', curr: 'jun_2026', year: 2026 },
+    { value: 'jun-jul-2026', label: 'Jun → Jul', prev: 'jun_2026', curr: 'jul_2026', year: 2026 }
   ];
 
   const monthEndDates = {
@@ -802,7 +968,11 @@ const PortfolioComparison = () => {
     dec_2025: '31, 2025',
     jan_2026: '31, 2026',
     feb_2026: '28, 2026',
-    mar_2026: '31, 2026'
+    mar_2026: '31, 2026',
+    apr_2026: '30, 2026',
+    may_2026: '31, 2026',
+    jun_2026: '30, 2026',
+    jul_2026: '31, 2026'
   };
 
   // ─── SEGMENT DATA: Foreign Equity ───
@@ -831,6 +1001,30 @@ const PortfolioComparison = () => {
       "US30303M1027": 591056,
       "US0231351067": 1382258,
       "US5949181045": 733019
+    },
+    apr_2026: {
+      "US02079K3059": 1889757,
+      "US30303M1027": 591056,
+      "US0231351067": 1382258,
+      "US5949181045": 733019
+    },
+    may_2026: {
+      "US02079K3059": 1889757,
+      "US30303M1027": 591056,
+      "US0231351067": 1382258,
+      "US5949181045": 733019
+    },
+    jun_2026: {
+      "US02079K3059": 1889757,
+      "US30303M1027": 591056,
+      "US0231351067": 1390648,
+      "US5949181045": 733019
+    },
+    jul_2026: {
+      "US02079K3059": 1889757,
+      "US30303M1027": 591056,
+      "US0231351067": 1390648,
+      "US5949181045": 733019
     }
   };
 
@@ -855,6 +1049,26 @@ const PortfolioComparison = () => {
     mar_2026: {
       "INE041025011": 79762247,
       "INE0FDU25010": 43530870,
+      "INE0CCU25019": 870684
+    },
+    apr_2026: {
+      "INE041025011": 83312247,
+      "INE0FDU25010": 66777087,
+      "INE0CCU25019": 870684
+    },
+    may_2026: {
+      "INE041025011": 83312247,
+      "INE0FDU25010": 66777087,
+      "INE0CCU25019": 870684
+    },
+    jun_2026: {
+      "INE041025011": 83312247,
+      "INE0FDU25010": 68921742,
+      "INE0CCU25019": 870684
+    },
+    jul_2026: {
+      "INE041025011": 83312247,
+      "INE0FDU25010": 68921742,
       "INE0CCU25019": 870684
     }
   };
@@ -886,17 +1100,60 @@ const PortfolioComparison = () => {
   const currMonth = currentComparison.curr;
 
   // Build portfolio data by combining master list with monthly quantities
-  const portfolioData = stockMaster.map(stock => ({
-    ...stock,
-    [prevMonth]: monthlyQuantities[prevMonth][stock.isin] || 0,
-    [currMonth]: monthlyQuantities[currMonth][stock.isin] || 0
-  }));
+  // Handle ISIN migrations: look up quantity by current ISIN first, then fall back to previousIsin
+  const portfolioData = stockMaster.map(stock => {
+    const prevQty = monthlyQuantities[prevMonth]?.[stock.isin] || (stock.previousIsin ? monthlyQuantities[prevMonth]?.[stock.previousIsin] || 0 : 0);
+    const currQty = monthlyQuantities[currMonth]?.[stock.isin] || (stock.previousIsin ? monthlyQuantities[currMonth]?.[stock.previousIsin] || 0 : 0);
+    return {
+      ...stock,
+      [prevMonth]: prevQty,
+      [currMonth]: currQty
+    };
+  });
 
   const calculateData = (stock) => {
     const prevQty = stock[prevMonth];
     const currQty = stock[currMonth];
     const qtyDiff = currQty - prevQty;
     const changePercent = prevQty !== 0 ? ((qtyDiff / prevQty) * 100) : (currQty > 0 ? 100 : 0);
+    
+    // New Entry / Full Exit
+    const isNewEntry = prevQty === 0 && currQty > 0;
+    const isFullExit = prevQty > 0 && currQty === 0;
+
+    // Conviction Streak Calculation
+    let streakType = null;
+    let streakCount = 0;
+    
+    const getQtyForMonth = (monthKey) => {
+      if (!monthKey) return 0;
+      return monthlyQuantities[monthKey]?.[stock.isin] || (stock.previousIsin ? monthlyQuantities[monthKey]?.[stock.previousIsin] || 0 : 0);
+    };
+
+    if (currQty > 0 || prevQty > 0) {
+      const currentDir = qtyDiff > 0 ? 1 : (qtyDiff < 0 ? -1 : 0);
+      streakType = currentDir === 1 ? 'Buy' : (currentDir === -1 ? 'Sell' : 'Hold');
+      streakCount = 1;
+      
+      const compIndex = comparisons.findIndex(c => c.value === selectedComparison);
+      if (compIndex >= 0) {
+        for (let i = compIndex - 1; i >= 0; i--) {
+          const comp = comparisons[i];
+          const cPrevQty = getQtyForMonth(comp.prev);
+          const cCurrQty = getQtyForMonth(comp.curr);
+          if (cPrevQty === 0 && cCurrQty === 0) break;
+          
+          const cDiff = cCurrQty - cPrevQty;
+          const dir = cDiff > 0 ? 1 : (cDiff < 0 ? -1 : 0);
+          
+          if (dir === currentDir) {
+            streakCount++;
+          } else {
+            break;
+          }
+        }
+      }
+    }
     
     // Use editable prices if available, otherwise fall back to priceData
     const storedPrices = editablePrices[selectedComparison]?.[stock.isin];
@@ -919,7 +1176,11 @@ const PortfolioComparison = () => {
       changePercent,
       changeRs,
       high: prices?.high ?? null,
-      low: prices?.low ?? null
+      low: prices?.low ?? null,
+      isNewEntry,
+      isFullExit,
+      streakType,
+      streakCount
     };
   };
 
@@ -995,7 +1256,7 @@ const PortfolioComparison = () => {
         jan: 'January', feb: 'February', mar: 'March', apr: 'April',
         may: 'May', jun: 'June', jul: 'July', aug: 'August',
         sep: 'September', oct: 'October', nov: 'November', dec: 'December',
-        dec_2025: 'December', jan_2026: 'January', feb_2026: 'February', mar_2026: 'March'
+        dec_2025: 'December', jan_2026: 'January', feb_2026: 'February', mar_2026: 'March', apr_2026: 'April', may_2026: 'May', jun_2026: 'June', jul_2026: 'July'
       };
       
       const monthName = monthMap[currMonth];
@@ -1005,7 +1266,7 @@ const PortfolioComparison = () => {
       const year = yearMatch ? yearMatch[1] : '2026';
       
       // Check if quantity decreased
-      const priceType = stock.qtyDiff < 0 ? 'highest' : 'lowest';
+      const priceType = stock.qtyDiff < 0 ? 'highest intraday' : 'lowest intraday';
       
       const message = `can you get me the ${stockName}'s ${priceType} share price from ${monthName} 01, ${year} till ${monthName} ${endDate}`;
       
@@ -1014,6 +1275,52 @@ const PortfolioComparison = () => {
       setTimeout(() => setCopiedStock(null), 2000);
     } catch (err) {
       console.error('Failed to copy:', err);
+    }
+  };
+
+  const copyAllPricesPrompt = async () => {
+    try {
+      const currentComp = comparisons.find(c => c.value === selectedComparison);
+      const curr = currentComp.curr;
+
+      const monthMap = {
+        jan: 'January', feb: 'February', mar: 'March', apr: 'April',
+        may: 'May', jun: 'June', jul: 'July', aug: 'August',
+        sep: 'September', oct: 'October', nov: 'November', dec: 'December',
+        dec_2025: 'December', jan_2026: 'January', feb_2026: 'February', mar_2026: 'March', apr_2026: 'April', may_2026: 'May', jun_2026: 'June', jul_2026: 'July'
+      };
+
+      const monthName = monthMap[curr];
+      const endDate = monthEndDates[curr];
+      const yearMatch = endDate.match(/(\d{4})$/);
+      const year = yearMatch ? yearMatch[1] : '2026';
+      const dateRange = `${monthName} 01, ${year} to ${monthName} ${endDate}`;
+
+      // Only domestic equity stocks with non-zero qty change
+      const buyStocks = sortedData.filter(s => s.qtyDiff > 0).map(s => s.name);
+      const sellStocks = sortedData.filter(s => s.qtyDiff < 0).map(s => s.name);
+
+      let prompt = 'Please get me the following stock prices on NSE (Indian stock exchange):\n\n';
+
+      if (buyStocks.length > 0) {
+        prompt += `**Lowest intraday price** from ${dateRange} for:\n${buyStocks.join(', ')}\n\n`;
+      }
+
+      if (sellStocks.length > 0) {
+        prompt += `**Highest intraday price** from ${dateRange} for:\n${sellStocks.join(', ')}\n\n`;
+      }
+
+      prompt += 'Present the results in a single table with columns: **Stock Name | Price (₹)**\n';
+      if (buyStocks.length > 0 && sellStocks.length > 0) {
+        prompt += 'List the "lowest price" stocks first, then the "highest price" stocks.\n';
+      }
+      prompt += 'No extra commentary — just the table.';
+
+      await navigator.clipboard.writeText(prompt);
+      setCopiedAllPrompt(true);
+      setTimeout(() => setCopiedAllPrompt(false), 2500);
+    } catch (err) {
+      console.error('Failed to copy all prices prompt:', err);
     }
   };
 
@@ -1106,13 +1413,89 @@ const PortfolioComparison = () => {
   };
 
   const prepareChartData = (isin) => {
-    const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec_2025', 'jan_2026', 'feb_2026', 'mar_2026'];
-    const monthLabels = ['Jan25', 'Feb25', 'Mar25', 'Apr25', 'May25', 'Jun25', 'Jul25', 'Aug25', 'Sep25', 'Oct25', 'Nov25', 'Dec25', 'Jan26', 'Feb26', 'Mar26'];
-    
+    const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec_2025', 'jan_2026', 'feb_2026', 'mar_2026', 'apr_2026', 'may_2026', 'jun_2026', 'jul_2026'];
+    const monthLabels = ['Jan25', 'Feb25', 'Mar25', 'Apr25', 'May25', 'Jun25', 'Jul25', 'Aug25', 'Sep25', 'Oct25', 'Nov25', 'Dec25', 'Jan26', 'Feb26', 'Mar26', 'Apr26', 'May26', 'Jun26', 'Jul26'];
+
+    // Find previousIsin for this stock
+    const stockEntry = stockMaster.find(s => s.isin === isin);
+    const prevIsin = stockEntry?.previousIsin;
+
+    // Build label -> note text mapping from stockNotes
+    const notesByLabel: Record<string, string> = {};
+    for (const note of (stockNotes[isin] ?? [])) {
+      for (const compValue of note.appliesTo) {
+        if (compValue === '*') continue;
+        const comp = comparisons.find(c => c.value === compValue);
+        if (!comp) continue;
+        const idx = months.indexOf(comp.curr);
+        if (idx >= 0) {
+          const lbl = monthLabels[idx];
+          notesByLabel[lbl] = notesByLabel[lbl] ? notesByLabel[lbl] + '\n\n' + note.note : note.note;
+        }
+      }
+    }
+
     return months.map((month, index) => ({
       month: monthLabels[index],
-      quantity: monthlyQuantities[month]?.[isin] || 0
-    })).filter(item => item.quantity > 0 || months.some(m => monthlyQuantities[m]?.[isin] > 0));
+      quantity: monthlyQuantities[month]?.[isin] || (prevIsin ? monthlyQuantities[month]?.[prevIsin] || 0 : 0),
+      noteText: notesByLabel[monthLabels[index]] ?? null
+    })).filter(item => item.quantity > 0 || months.some(m => (monthlyQuantities[m]?.[isin] || (prevIsin ? monthlyQuantities[m]?.[prevIsin] || 0 : 0)) > 0));
+  };
+
+  const generateCumulativeNarrative = (stock) => {
+    if (!stock) return null;
+    
+    let netInvestment = 0;
+    
+    const compIndex = comparisons.findIndex(c => c.value === selectedComparison);
+    if (compIndex < 0) return null;
+    
+    let firstFoundIndex = -1;
+    
+    const getQtyForMonth = (monthKey) => {
+      if (!monthKey) return 0;
+      return monthlyQuantities[monthKey]?.[stock.isin] || (stock.previousIsin ? monthlyQuantities[monthKey]?.[stock.previousIsin] || 0 : 0);
+    };
+
+    for (let i = 0; i <= compIndex; i++) {
+      const comp = comparisons[i];
+      const prevQty = getQtyForMonth(comp.prev);
+      const currQty = getQtyForMonth(comp.curr);
+      
+      if ((prevQty > 0 || currQty > 0) && firstFoundIndex === -1) {
+        firstFoundIndex = i;
+      }
+      
+      const qtyDiff = currQty - prevQty;
+      if (qtyDiff !== 0) {
+        const storedPrices = editablePrices[comp.value]?.[stock.isin];
+        const defaultPrices = priceData[comp.value]?.[stock.isin];
+        const prices = storedPrices || defaultPrices;
+        const price = qtyDiff > 0 ? prices?.low : prices?.high;
+        
+        if (price) {
+          netInvestment += (qtyDiff * price);
+        }
+      }
+    }
+    
+    if (firstFoundIndex === -1) return null; // never held
+    
+    const numMonths = compIndex - firstFoundIndex + 1;
+    
+    if (stock.isFullExit) {
+      return `PPFAS completely exited ${stock.name} after ${numMonths} months, taking out a net total of ${formatCrores(netInvestment)}.`;
+    }
+    
+    if (netInvestment === 0) {
+      return `PPFAS has kept ${stock.name} untouched for the last ${numMonths} months.`;
+    }
+    
+    if (netInvestment > 0) {
+      return `PPFAS has invested a net total of ${formatCrores(netInvestment)} in ${stock.name} over ${numMonths} months.`;
+    }
+    
+    return `PPFAS has taken out a net total of ${formatCrores(netInvestment)} from ${stock.name} over ${numMonths} months.`;
   };
 
   const formatQuantity = (value) => {
@@ -1259,7 +1642,22 @@ const PortfolioComparison = () => {
               <thead className="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600">
                 <tr>
                   <th className="px-4 py-4 text-center font-bold text-white sticky left-0 bg-gradient-to-r from-indigo-600 to-purple-600 z-10">
-                    🏢 Name of Instrument
+                    <div className="flex items-center justify-center gap-2">
+                      🏢 Name of Instrument
+                      <button
+                        onClick={copyAllPricesPrompt}
+                        className={`p-1.5 rounded transition-all hover:bg-white/30 ${
+                          copiedAllPrompt ? 'bg-green-500/40' : ''
+                        }`}
+                        title="Copy consolidated AI prompt for all buy/sell prices"
+                      >
+                        {copiedAllPrompt ? (
+                          <Check size={14} className="text-green-300" />
+                        ) : (
+                          <Copy size={14} className="text-white/70 hover:text-white" />
+                        )}
+                      </button>
+                    </div>
                   </th>
                   {showAllColumns && <th className="px-4 py-4 text-center font-bold text-white">🔖 ISIN</th>}
                   {showAllColumns && <th className="px-4 py-4 text-center font-bold text-white bg-blue-700">
@@ -1304,6 +1702,18 @@ const PortfolioComparison = () => {
               <tbody>
                 {sortedData.map((stock, index) => {
                   const isGoodBuyOpportunity = isCMPBelowCurrentLow(stock.isin, stock.marketPrice);
+                  // Get notes for current ISIN or look for notes where this ISIN is listed as oldIsin
+                  let activeNotes = (stockNotes[stock.isin] ?? []).filter(n => n.appliesTo.includes('*') || n.appliesTo.includes(selectedComparison));
+                  if (activeNotes.length === 0) {
+                    // Check if notes exist for a different ISIN that references this one as oldIsin
+                    for (const [isin, notes] of Object.entries(stockNotes)) {
+                      const matchingNotes = notes.filter(n => n.oldIsin === stock.isin && (n.appliesTo.includes('*') || n.appliesTo.includes(selectedComparison)));
+                      if (matchingNotes.length > 0) {
+                        activeNotes = matchingNotes;
+                        break;
+                      }
+                    }
+                  }
                   return (
                   <tr key={stock.isin} className={`border-t border-gray-300 transition-all duration-200 group ${
                     isGoodBuyOpportunity
@@ -1321,6 +1731,34 @@ const PortfolioComparison = () => {
                           <BarChart3 size={16} className="text-purple-500" />
                           {stock.name}
                         </button>
+                        {activeNotes.length > 0 && (
+                          <span
+                            className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-white border border-amber-600 shadow-sm cursor-help text-xs font-extrabold leading-none ring-1 ring-amber-200"
+                            title={activeNotes.map(n => n.note).join('\n\n')}
+                            aria-label="Stock note"
+                          >
+                            !
+                          </span>
+                        )}
+                        {stock.isNewEntry && (
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-green-100 text-green-700 border border-green-300 shadow-sm cursor-help whitespace-nowrap" title="PPFAS initiated a new position in this stock this month.">
+                            ✨ New Entry
+                          </span>
+                        )}
+                        {stock.isFullExit && (
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-700 border border-red-300 shadow-sm cursor-help whitespace-nowrap" title="PPFAS completely exited this stock this month.">
+                            🚪 Full Exit
+                          </span>
+                        )}
+                        {!stock.isNewEntry && !stock.isFullExit && stock.streakCount >= 2 && (
+                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold border shadow-sm cursor-help whitespace-nowrap ${
+                            stock.streakType === 'Buy' ? 'bg-orange-100 text-orange-700 border-orange-300' :
+                            stock.streakType === 'Sell' ? 'bg-rose-100 text-rose-700 border-rose-300' :
+                            'bg-slate-100 text-slate-600 border-slate-300'
+                          }`} title={`Consecutive months of ${stock.streakType.toLowerCase()}ing`}>
+                            {stock.streakType === 'Buy' ? '🔥 Buy' : stock.streakType === 'Sell' ? '📉 Sell' : '⏳ Hold'} ×{stock.streakCount}
+                          </span>
+                        )}
                         <button
                           onClick={() => copyToClipboard(stock.name, stock.isin, stock)}
                           className="p-1.5 rounded hover:bg-purple-100 transition-colors group relative"
@@ -1527,7 +1965,7 @@ const PortfolioComparison = () => {
               jan: 'January', feb: 'February', mar: 'March', apr: 'April',
               may: 'May', jun: 'June', jul: 'July', aug: 'August',
               sep: 'September', oct: 'October', nov: 'November', dec: 'December',
-              dec_2025: 'December', jan_2026: 'January', feb_2026: 'February', mar_2026: 'March'
+              dec_2025: 'December', jan_2026: 'January', feb_2026: 'February', mar_2026: 'March', apr_2026: 'April', may_2026: 'May'
             };
             const monthName = monthMap[currMonth];
             const endDate = monthEndDates[currMonth];
@@ -1813,14 +2251,44 @@ const PortfolioComparison = () => {
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="month" />
                         <YAxis tickFormatter={formatQuantity} />
-                        <Tooltip formatter={(value) => formatNumber(value)} />
+                        <Tooltip content={({ active, payload, label }) => {
+                          if (!active || !payload?.length) return null;
+                          const point = payload[0]?.payload;
+                          return (
+                            <div className="bg-white border-2 border-blue-600 rounded-lg shadow-2xl p-4 text-sm opacity-100" style={{ backgroundColor: 'white', zIndex: 1000, maxWidth: '280px', wordWrap: 'break-word', overflowWrap: 'break-word' }}>
+                              <p className="font-bold text-gray-800 mb-2">{label}</p>
+                              <p className="text-blue-800 font-semibold">Qty: {formatNumber(point.quantity)}</p>
+                              {point.noteText && (
+                                <div className="mt-3 pt-3 border-t-2 border-amber-400">
+                                  <p className="text-amber-800 font-bold text-sm mb-2 flex items-center gap-2">
+                                    <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-white text-xs font-extrabold flex-shrink-0">!</span>
+                                    Note
+                                  </p>
+                                  <p className="text-gray-800 text-xs whitespace-pre-wrap leading-relaxed" style={{ wordWrap: 'break-word', overflowWrap: 'break-word' }}>{point.noteText}</p>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        }} />
                         <Legend />
-                        <Line 
-                          type="monotone" 
-                          dataKey="quantity" 
-                          stroke="#2563eb" 
+                        <Line
+                          type="monotone"
+                          dataKey="quantity"
+                          stroke="#2563eb"
                           strokeWidth={3}
-                          dot={{ fill: '#2563eb', r: 5 }}
+                          dot={(props) => {
+                            const { cx, cy, payload } = props;
+                            if (payload.noteText) {
+                              return (
+                                <g key={`note-dot-${cx}-${cy}`}>
+                                  <circle cx={cx} cy={cy} r={5} fill="#2563eb" />
+                                  <circle cx={cx} cy={cy - 18} r={9} fill="#f59e0b" stroke="#d97706" strokeWidth={1.5} style={{ cursor: 'help' }} />
+                                  <text x={cx} y={cy - 14} textAnchor="middle" fill="white" fontSize={11} fontWeight="bold">!</text>
+                                </g>
+                              );
+                            }
+                            return <circle key={`dot-${cx}-${cy}`} cx={cx} cy={cy} r={5} fill="#2563eb" />;
+                          }}
                           activeDot={{ r: 7 }}
                           name="Quantity"
                         />
@@ -1830,9 +2298,41 @@ const PortfolioComparison = () => {
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="month" />
                         <YAxis tickFormatter={formatQuantity} />
-                        <Tooltip formatter={(value) => formatNumber(value)} />
+                        <Tooltip content={({ active, payload, label }) => {
+                          if (!active || !payload?.length) return null;
+                          const point = payload[0]?.payload;
+                          return (
+                            <div className="bg-white border-2 border-blue-600 rounded-lg shadow-2xl p-4 text-sm opacity-100" style={{ backgroundColor: 'white', zIndex: 1000, maxWidth: '280px', wordWrap: 'break-word', overflowWrap: 'break-word' }}>
+                              <p className="font-bold text-gray-800 mb-2">{label}</p>
+                              <p className="text-blue-800 font-semibold">Qty: {formatNumber(point.quantity)}</p>
+                              {point.noteText && (
+                                <div className="mt-3 pt-3 border-t-2 border-amber-400">
+                                  <p className="text-amber-800 font-bold text-sm mb-2 flex items-center gap-2">
+                                    <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-white text-xs font-extrabold flex-shrink-0">!</span>
+                                    Note
+                                  </p>
+                                  <p className="text-gray-800 text-xs whitespace-pre-wrap leading-relaxed" style={{ wordWrap: 'break-word', overflowWrap: 'break-word' }}>{point.noteText}</p>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        }} />
                         <Legend />
-                        <Bar dataKey="quantity" fill="#2563eb" name="Quantity" />
+                        <Bar dataKey="quantity" fill="#2563eb" name="Quantity"
+                          label={(props: any) => {
+                            const { x, y, width, index } = props;
+                            const chartData = prepareChartData(selectedStock.isin);
+                            const point = chartData[index];
+                            if (!point?.noteText) return null;
+                            const cx = x + width / 2;
+                            return (
+                              <g key={`bar-note-${index}`}>
+                                <circle cx={cx} cy={y - 14} r={9} fill="#f59e0b" stroke="#d97706" strokeWidth={1.5} style={{ cursor: 'help' }} />
+                                <text x={cx} y={y - 10} textAnchor="middle" fill="white" fontSize={11} fontWeight="bold">!</text>
+                              </g>
+                            );
+                          }}
+                        />
                       </BarChart>
                     )}
                   </ResponsiveContainer>
@@ -1844,7 +2344,17 @@ const PortfolioComparison = () => {
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
                     <p className="text-gray-600">ISIN</p>
-                    <p className="font-mono text-gray-800">{selectedStock.isin}</p>
+                    <p className="font-mono text-gray-800">
+                      {(() => {
+                        const noteWithOldIsin = (stockNotes[selectedStock.isin] ?? []).find(
+                          n => (n.oldIsin && (n.appliesTo.includes('*') || n.appliesTo.includes(selectedComparison)))
+                        );
+                        if (noteWithOldIsin?.oldIsin) {
+                          return `${noteWithOldIsin.oldIsin} → ${selectedStock.isin}`;
+                        }
+                        return selectedStock.isin;
+                      })()}
+                    </p>
                   </div>
                   <div>
                     <p className="text-gray-600">Current Quantity ({currMonth.toUpperCase()})</p>
@@ -1852,6 +2362,50 @@ const PortfolioComparison = () => {
                   </div>
                 </div>
               </div>
+              <div className="mt-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
+                <h3 className="font-semibold text-blue-800 mb-2 flex items-center gap-2">
+                  <span className="text-xl">💰</span> Cumulative Investment View
+                </h3>
+                <p className="text-gray-800 font-medium">
+                  {generateCumulativeNarrative(selectedStock)}
+                </p>
+              </div>
+              {(() => {
+                let applicableNotes = (stockNotes[selectedStock.isin] ?? []).filter(n =>
+                  n.appliesTo.includes('*') || n.appliesTo.includes(selectedComparison)
+                );
+                // Check if notes exist for a different ISIN that references this one as oldIsin
+                if (applicableNotes.length === 0) {
+                  for (const [isin, notes] of Object.entries(stockNotes)) {
+                    const matchingNotes = notes.filter(n => n.oldIsin === selectedStock.isin && (n.appliesTo.includes('*') || n.appliesTo.includes(selectedComparison)));
+                    if (matchingNotes.length > 0) {
+                      applicableNotes = matchingNotes;
+                      break;
+                    }
+                  }
+                }
+                return applicableNotes.length > 0 && (
+                  <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4">
+                    <h3 className="font-semibold text-amber-800 mb-3 flex items-center gap-2">
+                      <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-500 text-white text-xs font-extrabold">!</span>
+                      Notes
+                    </h3>
+                    <ul className="space-y-2">
+                      {applicableNotes.map((n, i) => {
+                        const periodLabels = n.appliesTo[0] === '*'
+                          ? 'All periods'
+                          : n.appliesTo.map(v => comparisons.find(c => c.value === v)?.label ?? v).join(', ');
+                        return (
+                          <li key={i} className="text-sm text-amber-900">
+                            <span className="font-semibold text-amber-700">[{periodLabels}]</span>{' '}
+                            {n.note}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>
